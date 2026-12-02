@@ -1,0 +1,456 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kestrel 41</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Instrument+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: short masthead, then a pinned full-height stage where a canvas-drawn watch turns, comes apart and reassembles with scroll, then a plain spec sheet. One committed dark look: petrol black ground, steel and brass for the object. */
+:root{
+  --bg:#0a1215; --bg2:#0f1b1f; --fg:#e7ebe6; --muted:#8c9fa2; --line:#243538; --accent:#c8ab6e;
+  --dial-hi:#2b4f73; --dial-lo:#0f2338;
+  --steel-hi:#e2e8e9; --steel-md:#9ba8ab; --steel-lo:#4a585c;
+  --strap:#14222a; --strap-hi:#22343e; --lume:#ebe5c9;
+  --display:"Bodoni Moda","Didot","Bodoni 72",Georgia,serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg);
+  font:400 16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+}
+.wrap{max-width:1240px;margin:0 auto}
+.eyebrow{font:500 11px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0}
+
+.mast{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-block:44px 8px;align-items:end}
+.mast h1{font:400 clamp(3.4rem,11vw,7.6rem)/.92 var(--display);letter-spacing:-.025em;margin:0;text-wrap:balance}
+.mast h1 span{font-style:italic;color:var(--accent)}
+.lede{margin:0;max-width:34rem;color:var(--muted);font-size:1.05rem}
+@media (min-width:860px){.mast{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;padding-block:56px 12px}}
+
+.track{position:relative;height:1100vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stage::before{content:"";position:absolute;left:50%;top:44%;width:min(90vw,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(43,79,115,.28),rgba(43,79,115,0));pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 66%,transparent 90%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 66%,transparent 90%)}
+
+.cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:14px 48px;padding-block:18px max(22px,env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to bottom,rgba(10,18,21,0),var(--bg) 38%)}
+.cap-main{min-height:10.5rem;max-width:28rem;min-width:0}
+.cap-main h2{font:400 clamp(1.9rem,4.6vw,3rem)/1.05 var(--display);letter-spacing:-.01em;margin:6px 0 8px;text-wrap:balance}
+.cap-main p{margin:0;color:var(--muted);font-size:.97rem;max-width:32rem}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;align-self:end}
+.chips button{appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:4px 0;cursor:pointer;
+  font:500 11px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chips button:hover{color:var(--fg)}
+.chips button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chips li.on button{color:var(--accent);border-bottom-color:var(--accent)}
+.bar{grid-column:1/-1;height:1px;background:var(--line);position:relative}
+.bar i{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--accent)}
+@media (min-width:860px){
+  .cap{grid-template-columns:minmax(0,28rem) minmax(0,1fr);align-items:end}
+  .chips{justify-self:end}
+}
+
+.specs{padding-block:88px 40px}
+.specs h2{font:400 clamp(2rem,5vw,3.2rem)/1.05 var(--display);margin:8px 0 28px;letter-spacing:-.01em}
+.specs dl{display:grid;grid-template-columns:minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
+.specs .row{display:grid;grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.specs dt{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.specs dd{margin:0;font:400 1.25rem/1.3 var(--display);font-variant-numeric:tabular-nums}
+.specs dd small{font:400 .85rem var(--body);color:var(--muted);margin-left:.5em}
+@media (min-width:860px){.specs dl{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}}
+footer{padding-block:32px 48px;color:var(--muted);font-size:.85rem;max-width:44rem}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <p class="eyebrow">Design study · Automatic · 41 mm</p>
+      <h1>Kestrel <span>41</span></h1>
+    </div>
+    <p class="lede">A steel automatic with a blue sunburst dial and a 70 hour reserve. Scroll to turn it over, then take it apart.</p>
+  </header>
+
+  <div class="track" id="track">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img" aria-label="A wristwatch that rotates, separates into six layers and reassembles as you scroll"></canvas>
+      <div class="cap">
+        <div class="cap-main" aria-live="polite">
+          <p class="eyebrow" id="capEye">Front</p>
+          <h2 id="capH">Dial</h2>
+          <p id="capP">Sunburst blue with applied indexes and a date at three. Set to 10:10, the way watches are photographed.</p>
+        </div>
+        <ul class="chips" id="chips">
+          <li data-k="dial" class="on"><button type="button" data-p="0">Dial</button></li>
+          <li data-k="edge"><button type="button" data-p="0.11">Profile</button></li>
+          <li data-k="back"><button type="button" data-p="0.2">Back</button></li>
+          <li data-k="parts"><button type="button" data-p="0.6">Parts</button></li>
+          <li data-k="whole"><button type="button" data-p="1">Whole</button></li>
+        </ul>
+        <div class="bar"><i id="barI"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="specs">
+    <p class="eyebrow">Reference K41-A</p>
+    <h2>Specifications</h2>
+    <dl>
+      <div class="row"><dt>Case</dt><dd>316L steel<small>polished and brushed</small></dd></div>
+      <div class="row"><dt>Diameter</dt><dd>41 mm</dd></div>
+      <div class="row"><dt>Thickness</dt><dd>11.4 mm</dd></div>
+      <div class="row"><dt>Lug to lug</dt><dd>48 mm</dd></div>
+      <div class="row"><dt>Lug width</dt><dd>20 mm</dd></div>
+      <div class="row"><dt>Crystal</dt><dd>Domed sapphire</dd></div>
+      <div class="row"><dt>Water resistance</dt><dd>100 m<small>330 ft</small></dd></div>
+      <div class="row"><dt>Movement</dt><dd>Calibre K41<small>automatic</small></dd></div>
+      <div class="row"><dt>Jewels</dt><dd>28</dd></div>
+      <div class="row"><dt>Frequency</dt><dd>28,800 vph<small>4 Hz</small></dd></div>
+      <div class="row"><dt>Power reserve</dt><dd>70 hours</dd></div>
+      <div class="row"><dt>Dial</dt><dd>Blue sunburst<small>date at three</small></dd></div>
+    </dl>
+  </section>
+  <footer>Kestrel is a fictional brand. This page is an original design study and is not affiliated with any watchmaker.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+const track=document.getElementById("track"), stage=document.getElementById("stage");
+const capEye=document.getElementById("capEye"), capH=document.getElementById("capH"), capP=document.getElementById("capP");
+const chips=Array.from(document.querySelectorAll("#chips li")), barI=document.getElementById("barI");
+const css=getComputedStyle(document.documentElement);
+const V=n=>css.getPropertyValue(n).trim();
+const col={dialHi:V("--dial-hi"),dialLo:V("--dial-lo"),hi:V("--steel-hi"),md:V("--steel-md"),lo:V("--steel-lo"),
+  strap:V("--strap"),strapHi:V("--strap-hi"),lume:V("--lume"),accent:V("--accent"),fg:V("--fg"),muted:V("--muted")};
+const TAU=Math.PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const LAYERS=[
+  {name:"Sapphire crystal",text:"Domed sapphire with anti-reflective coating on both faces. Only a diamond marks it."},
+  {name:"Hands",text:"Steel hour and minute hands with a luminous fill. The seconds hand sweeps eight beats a second."},
+  {name:"Dial",text:"Blue sunburst, applied indexes, and a date window at three."},
+  {name:"Movement",text:"Calibre K41. 28 jewels, 28,800 vibrations per hour and a 70 hour power reserve."},
+  {name:"Case",text:"41 mm of 316L steel, 11.4 mm thick, with a screw-down crown. Water resistant to 100 m."},
+  {name:"Caseback",text:"Screwed down with four screws. The sapphire window shows the automatic rotor."}
+];
+const STATES=[
+  {to:.08,chip:"dial",eye:"Front",h:"Dial",b:"Sunburst blue with applied indexes and a date at three. Set to 10:10, the way watches are photographed."},
+  {to:.14,chip:"edge",eye:"Profile",h:"Case",b:"Polished and brushed steel, 41 mm across and 11.4 mm thick, with a screw-down crown."},
+  {to:.26,chip:"back",eye:"Reverse",h:"Caseback",b:"A sapphire window shows the automatic rotor. Four screws hold it down."},
+  {to:.32,chip:"edge",eye:"Profile",h:"Lugs",b:"Lug to lug measures 48 mm. The strap is 20 mm wide and changes without tools."},
+  {to:.44,chip:"dial",eye:"Front",h:"Face to face",b:"Back where it started. Keep scrolling to take it apart."},
+  {to:.56,chip:"parts",eye:"Exploded view",h:"Six layers",b:"Every part sits on one axis, so each one comes off in order."}
+];
+LAYERS.forEach((L,i)=>STATES.push({to:.56+.05*(i+1)-(i===5?1e-6:0),chip:"parts",eye:"Layer "+(i+1)+" of 6",h:L.name,b:L.text,active:i}));
+STATES.push({to:.96,chip:"parts",eye:"Reassembly",h:"Back together",b:"Six layers close up into one 11.4 mm case."});
+STATES.push({to:1.01,chip:"whole",eye:"Complete",h:"Kestrel 41",b:"Automatic, 100 m, 70 hour reserve. Scroll back up to start again."});
+
+const GEARS=[ /* x, y, radius (fractions of R), teeth, speed, brass */
+  [-.30,-.10,.30,22,1,0],[.10,.12,.21,16,-1.4,1],[.36,-.20,.15,12,2.2,0],[.38,.34,.12,10,-3.4,1],[.10,-.42,.10,9,5.2,0]
+];
+
+let W=0,H=0,dpr=1,R0=100,cx=0,cy=0,narrow=false,wide=false;
+
+/* ---------- shared drawing helpers (origin at the part's centre) ---------- */
+function circle(r){ctx.beginPath();ctx.arc(0,0,r,0,TAU);}
+function ringPath(R){ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.arc(0,0,R*.87,0,TAU,true);}
+function steel(R){const g=ctx.createLinearGradient(-R,-R,R,R);g.addColorStop(0,col.hi);g.addColorStop(.42,col.md);g.addColorStop(.68,col.hi);g.addColorStop(1,col.lo);return g;}
+
+function drawLugs(R){
+  for(const sx of [-1,1])for(const sy of [-1,1]){
+    ctx.beginPath();ctx.rect(sx*R*.5-R*.075,sy>0?R*.74:-R*1.12,R*.15,R*.38);
+    ctx.fillStyle=steel(R);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=Math.max(1,R*.01);ctx.stroke();
+  }
+}
+function drawStrapFlat(R,a){
+  ctx.save();ctx.globalAlpha*=a;
+  for(const dir of [-1,1]){
+    const y0=dir*R*.8,y1=dir*R*2.4;
+    ctx.beginPath();ctx.moveTo(-R*.44,y0);ctx.lineTo(-R*.36,y1);ctx.lineTo(R*.36,y1);ctx.lineTo(R*.44,y0);ctx.closePath();
+    ctx.fillStyle=col.strapHi;ctx.fill();
+    ctx.save();ctx.setLineDash([R*.05,R*.05]);ctx.strokeStyle="rgba(200,171,110,.45)";ctx.lineWidth=Math.max(1,R*.01);
+    for(const f of [-.86,.86]){ctx.beginPath();ctx.moveTo(f*R*.44,y0);ctx.lineTo(f*R*.36,y1);ctx.stroke();}
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function drawCaseRing(R,depth){
+  drawLugs(R);
+  if(depth>0){
+    const N=8;
+    for(let k=N;k>=1;k--){ctx.save();ctx.translate(0,depth*k/N);ringPath(R);ctx.fillStyle=col.lo;ctx.fill("evenodd");ctx.restore();}
+  }
+  ringPath(R);ctx.fillStyle=steel(R);ctx.fill("evenodd");
+  ctx.save();ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=Math.max(1,R*.012);ctx.beginPath();
+  for(let i=0;i<120;i++){const a=i/120*TAU,c=Math.cos(a),s=Math.sin(a);ctx.moveTo(c*R*.925,s*R*.925);ctx.lineTo(c*R*.985,s*R*.985);}
+  ctx.stroke();
+  circle(R*.87);ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=Math.max(1,R*.01);ctx.stroke();
+  ctx.restore();
+}
+function drawDial(R){
+  circle(R*.875);
+  const g=ctx.createRadialGradient(-R*.2,-R*.25,R*.05,0,0,R*.9);g.addColorStop(0,col.dialHi);g.addColorStop(1,col.dialLo);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.save();circle(R*.875);ctx.clip();
+  ctx.strokeStyle="rgba(255,255,255,.05)";ctx.lineWidth=Math.max(.6,R*.006);ctx.beginPath();
+  for(let i=0;i<144;i++){const a=i/144*TAU;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R);}
+  ctx.stroke();
+  ctx.strokeStyle="rgba(235,229,201,.7)";ctx.lineWidth=Math.max(.7,R*.007);ctx.beginPath();
+  for(let i=0;i<60;i++){const a=i/60*TAU,c=Math.cos(a),s=Math.sin(a),r0=i%5===0?.77:.8;ctx.moveTo(c*R*r0,s*R*r0);ctx.lineTo(c*R*.84,s*R*.84);}
+  ctx.stroke();
+  for(let h=0;h<12;h++){
+    if(h===3)continue;
+    ctx.save();ctx.rotate(h/12*TAU);
+    const bars=h===0?[-.035,.035]:[0];
+    for(const o of bars){ctx.beginPath();ctx.rect(o*R-R*.017,-R*.72,R*.034,R*.12);ctx.fillStyle=col.lume;ctx.fill();ctx.strokeStyle=steel(R);ctx.lineWidth=Math.max(.8,R*.008);ctx.stroke();}
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.rect(R*.46,-R*.085,R*.22,R*.17);ctx.fillStyle="#e9eeee";ctx.fill();ctx.strokeStyle=steel(R);ctx.lineWidth=Math.max(1,R*.014);ctx.stroke();
+  ctx.fillStyle="#10202a";ctx.font="500 "+(R*.12)+'px "IBM Plex Mono",ui-monospace,monospace';ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("9",R*.57,R*.008);
+  ctx.fillStyle=col.accent;ctx.font="400 "+(R*.075)+'px "Bodoni Moda",Georgia,serif';
+  if("letterSpacing" in ctx)ctx.letterSpacing=(R*.02)+"px";
+  ctx.fillText("KESTREL",0,-R*.4);
+  ctx.fillStyle="rgba(235,229,201,.75)";ctx.font="400 "+(R*.045)+'px "IBM Plex Mono",ui-monospace,monospace';
+  ctx.fillText("AUTOMATIC",0,R*.3);ctx.fillText("100 M · 330 FT",0,R*.4);
+  if("letterSpacing" in ctx)ctx.letterSpacing="0px";
+  ctx.restore();
+}
+function hand(a,len,tail,w){
+  ctx.save();ctx.rotate(a);
+  ctx.beginPath();ctx.moveTo(-w,tail);ctx.lineTo(-w,-len*.78);ctx.lineTo(0,-len);ctx.lineTo(w,-len*.78);ctx.lineTo(w,tail);ctx.closePath();
+  const g=ctx.createLinearGradient(-w,0,w,0);g.addColorStop(0,col.md);g.addColorStop(.5,col.hi);g.addColorStop(1,col.md);
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();ctx.rect(-w*.5,-len*.74,w,len*.6);ctx.fillStyle=col.lume;ctx.fill();
+  ctx.restore();
+}
+function drawHands(R,t){
+  const hr=((t/60)%12)/12*TAU, mn=((t%60)/60)*TAU, sc=(((t*60)%60)/60)*TAU;
+  hand(hr,R*.46,R*.1,R*.05);
+  hand(mn,R*.72,R*.1,R*.04);
+  ctx.save();ctx.rotate(sc);ctx.strokeStyle=col.accent;ctx.fillStyle=col.accent;ctx.lineWidth=Math.max(1,R*.012);
+  ctx.beginPath();ctx.moveTo(0,R*.2);ctx.lineTo(0,-R*.8);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,R*.14,R*.03,0,TAU);ctx.fill();ctx.restore();
+  circle(R*.045);ctx.fillStyle=steel(R);ctx.fill();ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=.8;ctx.stroke();
+  circle(R*.016);ctx.fillStyle=col.accent;ctx.fill();
+}
+function drawCrystal(R){
+  circle(R*.87);ctx.fillStyle="rgba(170,210,225,.07)";ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.24)";ctx.lineWidth=Math.max(1,R*.008);ctx.stroke();
+  ctx.save();circle(R*.87);ctx.clip();
+  const g=ctx.createLinearGradient(-R*.8,-R*.8,R*.6,R*.6);
+  g.addColorStop(0,"rgba(255,255,255,.16)");g.addColorStop(.3,"rgba(255,255,255,.04)");g.addColorStop(.55,"rgba(255,255,255,0)");g.addColorStop(.8,"rgba(255,255,255,.05)");g.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore();
+}
+function gear(x,y,r,n,rot,fill){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  const st=TAU/n,ri=r*.84;
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const a=i*st;
+    const pts=[[ri,a],[r,a+st*.14],[r,a+st*.46],[ri,a+st*.6]];
+    for(const [rr,aa] of pts){const px=Math.cos(aa)*rr,py=Math.sin(aa)*rr;(i===0&&rr===ri&&aa===a)?ctx.moveTo(px,py):ctx.lineTo(px,py);}
+  }
+  ctx.closePath();
+  for(let h=0;h<4;h++){const a=h*TAU/4+TAU/8,px=Math.cos(a)*r*.5,py=Math.sin(a)*r*.5;ctx.moveTo(px+r*.17,py);ctx.arc(px,py,r*.17,0,TAU);}
+  ctx.fillStyle=fill;ctx.fill("evenodd");ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,r*.16,0,TAU);ctx.fillStyle="#b3263a";ctx.fill();ctx.strokeStyle=col.accent;ctx.lineWidth=Math.max(.8,r*.05);ctx.stroke();
+  ctx.restore();
+}
+function drawMovement(R,spin){
+  circle(R*.875);
+  const g=ctx.createLinearGradient(-R,-R,R,R);g.addColorStop(0,"#667579");g.addColorStop(1,"#2a373b");
+  ctx.fillStyle=g;ctx.fill();
+  ctx.save();circle(R*.875);ctx.clip();
+  ctx.strokeStyle="rgba(255,255,255,.07)";ctx.lineWidth=R*.02;ctx.beginPath();
+  for(let x=-R;x<R;x+=R*.07){ctx.moveTo(x,-R);ctx.lineTo(x,R);}
+  ctx.stroke();ctx.restore();
+  circle(R*.875);ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=Math.max(1,R*.01);ctx.stroke();
+  for(const [x,y,r,n,sp,brass] of GEARS)gear(x*R,y*R,r*R,n,spin*sp*.12,brass?col.accent:"#c3cdcf");
+  ctx.save();ctx.translate(-.30*R,.40*R);
+  ctx.rotate(Math.sin(spin*1.7)*.9);
+  ctx.strokeStyle=col.accent;ctx.lineWidth=R*.04;ctx.beginPath();ctx.arc(0,0,R*.2,0,TAU);ctx.stroke();
+  ctx.lineWidth=R*.02;ctx.beginPath();ctx.moveTo(-R*.2,0);ctx.lineTo(R*.2,0);ctx.moveTo(0,-R*.2);ctx.lineTo(0,R*.2);ctx.stroke();
+  ctx.strokeStyle="rgba(235,240,240,.6)";ctx.lineWidth=Math.max(.6,R*.006);ctx.beginPath();
+  for(let a=0;a<=TAU*2.5;a+=.2){const rr=R*(.03+.012*a);a===0?ctx.moveTo(rr,0):ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
+  ctx.stroke();
+  ctx.restore();
+}
+function drawCaseback(R,spin,lugs){
+  if(lugs)drawLugs(R);
+  circle(R*.985);ctx.fillStyle=steel(R);ctx.fill();
+  circle(R*.9);ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=Math.max(1,R*.012);ctx.stroke();
+  for(let k=0;k<4;k++){
+    const a=k*TAU/4+TAU/8,x=Math.cos(a)*R*.78,y=Math.sin(a)*R*.78;
+    ctx.beginPath();ctx.arc(x,y,R*.045,0,TAU);ctx.fillStyle=col.lo;ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=Math.max(1,R*.012);ctx.beginPath();ctx.moveTo(x-R*.03,y-R*.03);ctx.lineTo(x+R*.03,y+R*.03);ctx.stroke();
+  }
+  circle(R*.62);ctx.fillStyle="#0b1417";ctx.fill();ctx.strokeStyle=steel(R);ctx.lineWidth=Math.max(1.2,R*.03);ctx.stroke();
+  ctx.save();circle(R*.58);ctx.clip();ctx.rotate(spin*.15);
+  const g=ctx.createLinearGradient(-R*.5,0,R*.5,0);g.addColorStop(0,"#e0c78f");g.addColorStop(1,"#8e7440");
+  ctx.beginPath();ctx.arc(0,0,R*.56,0,Math.PI);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.22)";ctx.lineWidth=Math.max(.8,R*.008);
+  for(const r of [.3,.4,.5]){ctx.beginPath();ctx.arc(0,0,R*r,0,Math.PI);ctx.stroke();}
+  ctx.beginPath();ctx.arc(0,R*.32,R*.07,0,TAU);ctx.fillStyle="#0b1417";ctx.fill();
+  ctx.restore();
+  circle(R*.06);ctx.fillStyle=steel(R);ctx.fill();
+}
+
+/* ---------- rotating phase: a real extrusion seen from the front, turning about the vertical axis ---------- */
+function rotating(theta,R,spin,t){
+  const s=Math.sin(theta),c=Math.cos(theta),ac=Math.abs(c),D=R*.32;
+  // straps
+  const N=5,th=R*.08;
+  for(const dir of [-1,1]){
+    const y0=cy+dir*R*.8,y1=cy+dir*R*2.4;
+    for(let j=0;j<=N;j++){
+      const k=c>0?j:N-j,z=(k/N-.5)*th-D*.1,xo=cx+z*s;
+      ctx.beginPath();ctx.moveTo(xo-R*.44*ac,y0);ctx.lineTo(xo-R*.36*ac,y1);ctx.lineTo(xo+R*.36*ac,y1);ctx.lineTo(xo+R*.44*ac,y0);ctx.closePath();
+      ctx.fillStyle=j===N?col.strapHi:col.strap;ctx.fill();
+      if(j===N&&ac>.15){
+        ctx.save();ctx.setLineDash([R*.05,R*.05]);ctx.strokeStyle="rgba(200,171,110,.45)";ctx.lineWidth=Math.max(1,R*.01);
+        for(const f of [-.86,.86]){ctx.beginPath();ctx.moveTo(xo+f*R*.44*ac,y0);ctx.lineTo(xo+f*R*.36*ac,y1);ctx.stroke();}
+        ctx.restore();
+      }
+    }
+  }
+  // crown
+  {
+    const xa=cx+R*c*.98,xb=cx+R*c*1.14,x0=Math.min(xa,xb),w=Math.abs(xb-xa);
+    const g=ctx.createLinearGradient(0,cy-R*.09,0,cy+R*.09);g.addColorStop(0,col.hi);g.addColorStop(.5,col.md);g.addColorStop(1,col.lo);
+    ctx.fillStyle=g;ctx.fillRect(x0,cy-R*.09,w,R*.18);
+    ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1;ctx.beginPath();
+    for(let k=1;k<5;k++){const y=cy-R*.09+R*.18*k/5;ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);}
+    ctx.stroke();
+  }
+  // case body and lugs as stacked slices
+  const NS=26;
+  for(let j=0;j<=NS;j++){
+    const k=c>0?j:NS-j,z=(k/NS-.5)*D,x=cx+z*s,rx=Math.max(R*ac,.6);
+    const g=ctx.createLinearGradient(x-rx,0,x+rx,0);g.addColorStop(0,"#8a999d");g.addColorStop(.35,"#e2e8e9");g.addColorStop(1,"#8a999d");
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.ellipse(x,cy,rx,R,0,0,TAU);ctx.fill();
+    ctx.beginPath();
+    for(const sx of [-1,1])for(const sy of [-1,1])ctx.rect(x+(sx*R*.5-R*.075)*ac,cy+(sy>0?R*.74:-R*1.12),R*.15*ac,R*.38);
+    ctx.fill();
+  }
+  // face that points at the viewer
+  if(ac>.02){
+    const fx=cx+(c>0?D/2:-D/2)*s;
+    ctx.save();ctx.translate(fx,cy);ctx.scale(ac,1);
+    if(c>0){drawCaseRing(R,0);drawDial(R);drawHands(R,t);drawCrystal(R);}
+    else drawCaseback(R,spin,true);
+    circle(R);ctx.fillStyle="rgba(0,0,0,"+((1-ac)*.5).toFixed(3)+")";ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- exploded phase: layers stacked on one axis, viewed from above and in front ---------- */
+const layerDraw=[
+  (R)=>drawCrystal(R),
+  (R,e,spin,t)=>drawHands(R,t),
+  (R)=>drawDial(R),
+  (R,e,spin)=>drawMovement(R,spin),
+  (R,e,spin,t,tilt)=>{if(e<.7)drawStrapFlat(R,1-e/.7);drawCaseRing(R,R*.32*Math.tan(tilt));},
+  (R,e,spin)=>drawCaseback(R,spin,false)
+];
+function exploded(e,R,spin,t,active){
+  const tilt=e*1.18,ky=Math.cos(tilt),sy=Math.sin(tilt),gap=e*R*.5,mid=(layerDraw.length-1)/2;
+  const ys=[];
+  for(let i=layerDraw.length-1;i>=0;i--){
+    const y=cy-(mid-i)*gap*sy;ys[i]=y;
+    ctx.save();ctx.translate(cx,y);ctx.scale(1,ky);
+    ctx.globalAlpha=active<0||i===active?1:.5;
+    layerDraw[i](R,e,spin,t,tilt);
+    ctx.restore();
+  }
+  if(wide&&e>.85){
+    const a=(e-.85)/.15;
+    ctx.save();ctx.font='500 11px "IBM Plex Mono",ui-monospace,monospace';ctx.textBaseline="middle";ctx.textAlign="left";
+    for(let i=0;i<layerDraw.length;i++){
+      ctx.globalAlpha=a*(active<0||i===active?1:.4);
+      const on=i===active;
+      ctx.strokeStyle=on?col.accent:col.muted;ctx.fillStyle=on?col.accent:col.muted;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(cx+R*.98,ys[i]);ctx.lineTo(cx+R+34,ys[i]);ctx.stroke();
+      ctx.fillText(String(i+1).padStart(2,"0")+"  "+LAYERS[i].name.toUpperCase(),cx+R+42,ys[i]);
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- master render ---------- */
+function render(p){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+  const spin=p*60,t=610+720*p;
+  let e=0;
+  if(p>=.44&&p<.56)e=sm((p-.44)/.12);
+  else if(p>=.56&&p<.86)e=1;
+  else if(p>=.86&&p<.96)e=1-sm((p-.86)/.10);
+  if(p<.44){rotating(clamp(p/.4,0,1)*TAU,R0,spin,t);}
+  else{
+    const active=(p>=.56&&p<.86)?clamp(Math.floor((p-.56)/.05),0,5):-1;
+    exploded(e,R0*(1-.12*e),spin,t,active);
+  }
+}
+
+/* ---------- caption, chips, progress ---------- */
+let lastState=-1;
+function updateCaption(p){
+  let idx=STATES.length-1;
+  for(let i=0;i<STATES.length;i++){if(p<STATES[i].to){idx=i;break;}}
+  if(idx!==lastState){
+    lastState=idx;const S=STATES[idx];
+    capEye.textContent=S.eye;capH.textContent=S.h;capP.textContent=S.b;
+    chips.forEach(li=>li.classList.toggle("on",li.dataset.k===S.chip));
+  }
+  barI.style.width=(p*100).toFixed(2)+"%";
+}
+
+/* ---------- sizing and scroll loop ---------- */
+function resize(){
+  const r=stage.getBoundingClientRect();
+  W=Math.max(1,r.width);H=Math.max(1,r.height);dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  narrow=W<720;wide=W>=980;
+  R0=narrow?Math.min(W*.3,H*.2):Math.min(W*.3,H*.27);
+  cx=narrow?W*.5:W*.55;cy=narrow?H*.36:H*.46;
+  render(cur);
+}
+function getP(){
+  const r=track.getBoundingClientRect(),total=Math.max(1,r.height-stage.clientHeight);
+  return clamp(-r.top/total,0,1);
+}
+let cur=0,target=0,raf=0;
+function tick(){
+  raf=0;
+  cur=reduce?target:cur+(target-cur)*.2;
+  if(Math.abs(target-cur)<1e-4)cur=target;
+  render(cur);updateCaption(cur);
+  if(cur!==target)raf=requestAnimationFrame(tick);
+}
+function onScroll(){target=getP();if(!raf)raf=requestAnimationFrame(tick);}
+chips.forEach(li=>li.querySelector("button").addEventListener("click",e=>{
+  const p=parseFloat(e.currentTarget.dataset.p);
+  const r=track.getBoundingClientRect(),total=Math.max(1,r.height-stage.clientHeight);
+  window.scrollTo({top:window.scrollY+r.top+p*total,behavior:reduce?"auto":"smooth"});
+}));
+window.addEventListener("scroll",onScroll,{passive:true});
+window.addEventListener("resize",resize);
+if("ResizeObserver" in window)new ResizeObserver(resize).observe(stage);
+cur=target=getP();
+resize();updateCaption(cur);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render(cur);});
+})();
+</script>
+
+</body></html>
